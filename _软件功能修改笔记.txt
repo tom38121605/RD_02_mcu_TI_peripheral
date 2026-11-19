@@ -1,0 +1,104 @@
+
+1.  恢复capture引脚的中断功能
+
+         1). 去掉使能timg0中断的注释
+
+              NVIC_EnableIRQ(CAPTURE_0_INST_INT_IRQN);    //close capture irq
+
+
+         2). 加入下面的while
+
+          
+               while (1)   
+               {    
+                  //delay_ms(1000);
+                    
+                  if( flg_capture_sync==1) 
+                  {
+                     flg_capture_sync = 0;
+
+                     //if(flgcapture_cc0_dw==1)
+                     {
+                       flgcapture_cc0_dw=0;
+                       sprintf(txBuf, "CC %d\r\n", icaptureval);
+                       iputs1(txBuf);  
+                     }  
+                    
+                  }  
+                     
+               }     
+
+
+         3).编译 -- 烧录  
+
+         //3). 重插电源 -- 确保master板后上电  -- ok
+
+
+
+
+2. 恢复主机发synch
+
+         1). sysconfig中，把timg7的10us改成10ms
+
+         2). 注释掉下面的代码
+
+
+            //      //adc sampling
+            //      if(istartadccount>=10)   // 10* 100us= 1ms 
+            //      {
+            //         istartadccount=0;
+            //         
+            //         //start tima0
+            //         START_TIMER_CYCLE(); 
+
+            //      }
+
+
+         3). 去掉下面的代码timer计数的注释
+
+             ispiresetcount++;  
+             //istartadccount++;     
+
+
+         4). 去掉下面的代码的reset spi注释
+
+
+            //spi0 timeout
+            if(ispiresetcount>=5)   // 5* 100= 500ms
+            {
+               ispiresetcount=0;
+
+               //iputs1("run...\r\n");   
+
+               //close spi0
+               NVIC_DisableIRQ(SPI_0_INST_INT_IRQN);    
+               DL_SPI_disable(SPI_0_INST);  
+
+
+               STOP_TIMER_CYCLE();
+               flg_finishcycle=0;
+
+
+               //reset spi0
+               DL_SPI_reset(SPI_0_INST);
+
+               DL_SPI_enablePower(SPI_0_INST);
+               delay_cycles(POWER_STARTUP_DELAY);    
+
+               SYSCFG_DL_SPI_0_init();
+
+               //open spi0
+               NVIC_ClearPendingIRQ(SPI_0_INST_INT_IRQN);  
+               NVIC_EnableIRQ(SPI_0_INST_INT_IRQN);
+
+            }       
+
+
+         5). 外面硬件，连接上stm32的spi主板
+
+
+
+
+
+
+
