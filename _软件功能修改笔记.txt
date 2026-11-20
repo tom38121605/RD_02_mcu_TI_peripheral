@@ -7,32 +7,49 @@
 
 
          2). 加入下面的while
-
           
-               while (1)   
-               {    
-                  //delay_ms(1000);
-                    
-                  if( flg_capture_sync==1) 
+            while (1)   
+            {    
+               //delay_ms(1000);
+                 
+               if(flg_timer1==1)
+               {
+                  flg_timer1=0;
+                  //DL_GPIO_togglePins(USER_PORT, USER_PIN_2_PIN);  
+
+                  ispiresetcount++;  
+                  //istartadccount++;         
+               }   
+               
+               //spi0 timeout
+               if(ispiresetcount>=5)   // 5* 100= 500ms
+               {
+                  ispiresetcount=0;
+
+                  //iputs1("run...\r\n");   
+                  
+                  SPI0_reset();
+               }       
+                         
+                 
+               if( flg_capture_sync==1) 
+               {
+                  flg_capture_sync = 0;
+
+                  //if(flgcapture_cc0_dw==1)
                   {
-                     flg_capture_sync = 0;
-
-                     //if(flgcapture_cc0_dw==1)
-                     {
-                       flgcapture_cc0_dw=0;
-                       sprintf(txBuf, "CC %d\r\n", icaptureval);
-                       iputs1(txBuf);  
-                     }  
-                    
+                    flgcapture_cc0_dw=0;
+                    sprintf(txBuf, "CC %d\r\n", icaptureval);
+                    iputs1(txBuf);  
                   }  
-                     
-               }     
+                 
+               }  
+                        
+            }    
 
+         3). 注释12s的开机延时
 
-         3).编译 -- 烧录  
-
-         //3). 重插电源 -- 确保master板后上电  -- ok
-
+             //delay_ms(12000);
 
 
 
@@ -70,26 +87,7 @@
 
                //iputs1("run...\r\n");   
 
-               //close spi0
-               NVIC_DisableIRQ(SPI_0_INST_INT_IRQN);    
-               DL_SPI_disable(SPI_0_INST);  
-
-
-               STOP_TIMER_CYCLE();
-               flg_finishcycle=0;
-
-
-               //reset spi0
-               DL_SPI_reset(SPI_0_INST);
-
-               DL_SPI_enablePower(SPI_0_INST);
-               delay_cycles(POWER_STARTUP_DELAY);    
-
-               SYSCFG_DL_SPI_0_init();
-
-               //open spi0
-               NVIC_ClearPendingIRQ(SPI_0_INST_INT_IRQN);  
-               NVIC_EnableIRQ(SPI_0_INST_INT_IRQN);
+               SPI0_reset();
 
             }       
 
