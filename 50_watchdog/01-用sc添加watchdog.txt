@@ -11,7 +11,7 @@
      calclated wwdt period： 500ms   (默认, 自动计算)
 
      active window： window 0 is active
-     window 0 closed period:  0% closed, 100% open    //去掉窗口看门狗，只留普通看门狗
+     window 0 closed period:  0% closed, 100% open    //0%  closed 去掉窗口看门狗，只留普通看门狗
 
     enable wwdt running during sleep:  勾选
 
