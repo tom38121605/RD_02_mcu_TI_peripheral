@@ -1,0 +1,33 @@
+
+1. 80M时dataflash的注意点
+
+      **For best practices when the CPUCLK is running at 32MHz and above, 
+      clear the flash status bit using `DL_FlashCTL_executeClearStatus()` before executing any flash operation. 
+      Otherwise there may be false positives.**
+
+      CPU 时钟 ≥32 MHz 时，
+      规范做法：**在任何 Flash 擦写操作之前，调用 `DL_FlashCTL_executeClearStatus()` 清除 Flash 状态位；
+      否则可能出现误报（false positives）**
+
+
+2.  扇区大小
+
+      对照表里其它项方便你看：
+
+      - `0h`：1 word → 8 B
+      - `1h`：2 word → 16 B
+      - `2h`：4 word → 32 B
+      - `3h`：8 word → 64 B
+      - `4h`：sector → 1024 B
+      - `5h`：整个 bank（G3507 一般是单 bank，128 KB 主 Flash + 其它区）
+
+      一句话：这条表只是命令类型编码，sector 的实际大小要查该器件 Flash 架构，G3507 是 1 KB
+
+
+
+
+
+
+
+
+
