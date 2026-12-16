@@ -24,6 +24,17 @@
       一句话：这条表只是命令类型编码，sector 的实际大小要查该器件 Flash 架构，G3507 是 1 KB
 
 
+3.  可留128k中的最后4k，作为dataflash用
+     。在keil中修改sct文件
+     。在css中修改cmd文件
+
+4. 最后8个字节，0x1FFF8?0x1FFFF 不要访问、不要擦写，会触发`FLASHDED` ECC 检测异常故障
+
+
+
+5. Utilities → Settings → Flash Download --   选 Erase Sectors
+
+
 
 
 

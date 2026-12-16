@@ -1,0 +1,14 @@
+
+
+
+魔法棒 -- Linker  --   取消勾选 “Use Memory Layout from Target Dialog” --  在 Scatter File 栏中指定你修改后的 .sct 文件路径。
+
+
+注意： Keil 默认可能勾选了 “Use Memory Layout from Target Dialog”，这会自动生成 .sct 并覆盖你的手动修改 
+
+
+
+
+
+
+
