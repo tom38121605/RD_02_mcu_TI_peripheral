@@ -102,6 +102,7 @@
       。单字编程（写一个 64 位 Flash word）时，目标地址必须是 8 字节对齐的，即地址最低 3 位必须是 000
 
       。MSPM0G3507不支持多字编程模式。MSPM0G3507 的 DataFlash 只能按单个闪存字（64 位数据 + 8 位 ECC）进行编程，没有多字编程模式
+         虽然 SDK 枚举里定义了 2、4、8 字的选项，但 TI 官方确认 MSPM0 系列仅支持单字编程，ONE_WORD 是实际可用的最小（也是最大）编程粒度
 
 
 11.  “手动 ECC 码请放在 CMDECC0 寄存器的最低 8 位里”。高 24 位别管，其他 CMDECC 寄存器也用不上
@@ -128,8 +129,6 @@
 
 
 14.  根据TI官文，单Bank器件(G3507)在唯一的BANK0上实现FACTORY、NONMAIN 和 MAIN 三个区域，无独立DATA存储体
-
-
 
    。G3507 的具体地址与容量：
 
@@ -180,6 +179,45 @@
       8个字节对应一个ECC
       0-7字节 --  ECC0
       8-15字节 -- ECC1
+
+
+18.  跟在RAMFUNC后面的函数，都是自动加入到ram中运行的吗
+     只要定义了 #define RAMFUNC __attribute__((section(".ramfunc"))) __attribute__((noinline))
+
+    。 前提条件：链接器脚本必须配合
+        RAMFUNC 宏本身只是给函数打了一个“标签”（指定段名），真正决定它“在哪里运行”的是链接器脚本。
+
+       根据 TI 官方文档和 E2E 论坛的说明，MSPM0 SDK 的链接器文件（.cmd）中通常已经包含类似这样的配置：
+
+       text
+       .TI.ramfunc : load = FLASH, palign(8), run = SRAM, table(BINIT)
+
+       。这行的含义是：
+
+          load = FLASH：函数的机器码初始烧录在 Flash 里
+          run = SRAM：运行时应该位于 SRAM 地址
+          table(BINIT)：生成拷贝表，启动代码会在 main 之前自动把这段代码从 Flash 搬到 SRAM
+
+       。是的，会自动加入 RAM 运行，但有条件：
+
+         . RAMFUNC 宏定义正确（段名与编译器匹配）。
+         . 链接器脚本中存在对该段（.ramfunc 或 .TI.ramfunc）的 run = SRAM 配置。
+         . 启动代码执行了拷贝表（table(BINIT) 或类似机制）。
+
+         只要这三点满足，所有被 RAMFUNC 修饰的函数都会在 main 之前被自动搬运到 SRAM，之后调用它们时就是真正在 RAM 里跑。
+
+
+19. 那些8bit时，CMDTYPE 的 SIZE 字段（bit 6-4）怎么设置
+
+    。 写 8 位数据时，CMDTYPE 的 SIZE 字段（bit 6-4）依然设置为 0h（Operate on 1 flash word）
+
+     。SIZE 字段控制的是本次命令操作覆盖的闪存字数量，而不是你实际写入的有效数据宽度
+
+        . 你写 8 位数据，目标仍然落在某一个 64 位闪存字内部
+        . 所以 SIZE 必须选 0h（1 个闪存字），告诉控制器“这次操作针对 1 个 flash word”
+        . 至于这个字里具体写哪几个字节，写不写ECC, 由 CMDBYTEN 寄存器决定，而不是 SIZE
+
+
 
 
 
