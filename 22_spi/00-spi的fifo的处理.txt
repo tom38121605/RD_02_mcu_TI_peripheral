@@ -23,3 +23,24 @@
 
 
 
+2.  错误情况，只少填了一个数据，从机返回时，在AA 00 01 ... 之前多了4个字节的乱码  （待理解）
+
+      void SPI_0_INST_IRQHandler(void)
+               
+                  if(ihostdata==CMD_SYNCH)   //0x55
+                  {               
+                     //while (DL_SPI_isTXFIFOFull(SPI_0_INST)) { }; 
+                     DL_SPI_transmitData8(SPI_0_INST, 0xAA  );   //0xAA  //CMD_SYNCH_RESPONSE
+                     //DL_SPI_transmitData8(SPI_0_INST, iackdatanum++  ); 
+    
+      4个乱码是 AA 09 0A 0B
+ 
+      正确：AA 00 01 02 03 04 05 06 07 08 09 0A 0B
+
+
+      错误：AA 09 0A 0B AA 00 01 02 03 04 05 06 07
+
+
+
+
+
