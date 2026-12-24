@@ -1,0 +1,29 @@
+
+
+   ============deepseek=============
+
+
+   #define DATAFLASH_BASE   (0x0001E000UL)   // 8KB 起始地址，按实际改
+   #define DATAFLASH_SIZE   (8192UL)         // 8KB
+
+   // 目标 RAM 缓冲区，必须 8 字节对齐
+   __ALIGNED(8) uint8_t iram_block_8k[DATAFLASH_SIZE];
+
+   void read_dataflash_8k_to_ram(void)
+   {
+       uint32_t *src = (uint32_t *)DATAFLASH_BASE;
+       uint32_t *dst = (uint32_t *)iram_block_8k;
+       uint32_t words = DATAFLASH_SIZE / 4;   // 32 位拷贝，共 2048 次
+
+       for (uint32_t i = 0; i < words; i++) {
+           dst[i] = src[i];
+       }
+   }
+
+
+   #include <string.h>
+
+   void read_dataflash_8k_to_ram_memcpy(void)
+   {
+       memcpy(iram_block_8k, (const void *)DATAFLASH_BASE, DATAFLASH_SIZE);
+   }

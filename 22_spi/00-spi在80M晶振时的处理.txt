@@ -1,0 +1,14 @@
+
+
+      DL_FlashCTL_executeClearStatus(FLASHCTL);     //在每次操作flash前，增加这一句   （待验证）
+
+      DL_FlashCTL_unprotectSector( FLASHCTL, MAIN_BASE_ADDRESS, DL_FLASHCTL_REGION_SELECT_MAIN);
+      gCmdStatus = DL_FlashCTL_programMemoryFromRAM16WithECCGenerated( FLASHCTL, (MAIN_BASE_ADDRESS + 8), &gData16);
+
+
+
+
+
+
+
+
